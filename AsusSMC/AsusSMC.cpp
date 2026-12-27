@@ -805,6 +805,10 @@ void AsusSMC::dispatchMessageGated(int *message, void *data) {
 }
 
 void AsusSMC::dispatchMessage(int message, void *data) {
+    // A key event can arrive before start() has created the gate
+    if (!command_gate) {
+        return;
+    }
     command_gate->runAction(OSMemberFunctionCast(IOCommandGate::Action, this, &AsusSMC::dispatchMessageGated), &message, data);
 }
 
